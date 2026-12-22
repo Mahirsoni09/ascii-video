@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Color ASCII Video Studio</title>
+  <style>
+    :root {
+      --bg: #07080a;
+      --card: #12151c;
+      --border: #252b38;
+      --accent: #38bdf8;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px;
+      gap: 12px;
+    }
+    header {
+      width: 100%;
+      max-width: 720px;
+      text-align: center;
+    }
+    header h1 { font-size: 1.25rem; letter-spacing: 0.3px; }
+    header p { font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
+
+    .stage {
+      width: 100%;
+      max-width: 720px;
+      background: #000;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      min-height: 260px;
+      position: relative;
+    }
+    canvas#out {
+      width: 100%;
+      height: auto;
+      display: block;
+      background: #000;
+    }
+    .placeholder {
+      position: absolute;
+      color: var(--muted);
+      font-size: 0.9rem;
+      pointer-events: none;
+      text-align: center;
+      padding: 16px;
+    }
+
+    .panel {
+      width: 100%;
+      max-width: 720px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: grid;
+      gap: 12px;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    input[type="range"], select {
+      width: 100%;
+      background: #0c0f14;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px;
+    }
+    .btn-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .btn, .file-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #1b2230;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-align: center;
+    }
+    .btn.primary, .file-btn.primary {
+      background: var(--accent);
+      color: #041019;
+      border-color: transparent;
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    input[type="file"] { display: none; }
+    #status {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-align: center;
+    }
+    video#src, canvas#sample { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Color ASCII Video Studio</h1>
+    <p>Import a video straight from your phone &bull; Convert live in browser &bull; Record &amp; share</p>
+  </header>
+
+  <div class="stage">
+    <span class="placeholder" id="hint">Tap "Pick Video from Phone" below to start</span>
+    <canvas id="out"></canvas>
+  </div>
+
+  <div class="panel">
+    <label class="file-btn primary">
+      &#128249; Pick Video from Phone
+      <input id="fileInput" type="file" accept="video/*" />
+    </label>
+
+    <div class="row">
+      <label>
+        Detail (Columns): <span id="colsVal">96</span>
+        <input id="cols" type="range" min="48" max="160" step="8" value="96" />
+      </label>
+      <label>
+        Color Boost: <span id="satVal">1.25</span>x
+        <input id="sat" type="range" min="0.8" max="2.0" step="0.05" value="1.25" />
+      </label>
+    </div>
+
+    <div class="row">
+      <label>
+        Character Style
+        <select id="ramp">
+          <option value=" .:-=+*#%@">Classic ASCII ( .:-=+*#%@)</option>
+          <option value=" ░▒▓█">Block Shade ( ░▒▓█)</option>
+          <option value=" .oO0@">Dot / Circle Glow ( .oO0@)</option>
+          <option value=" ·:+*#@">Minimal Crisp ( ·:+*#@)</option>
+        </select>
+      </label>
+      <label>
+        Color Mode
+        <select id="colorMode">
+          <option value="rgb">Full RGB Color</option>
+          <option value="matrix">Matrix Green</option>
+          <option value="mono">Crisp White</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="btn-row">
+      <button id="toggleBtn" class="btn" disabled>Pause</button>
+      <button id="recordBtn" class="btn" disabled>Record &amp; Export Video</button>
+    </div>
+    <div class="btn-row">
+      <button id="shareLinkBtn" class="btn">Copy App Link</button>
+      <button id="presetLinkBtn" class="btn">Share Style Preset Link</button>
+    </div>
+
+    <div id="status">Ready. All processing happens locally on your device.</div>
+  </div>
+
+  <video id="src" playsinline loop muted></video>
+  <canvas id="sample"></canvas>
+
+  <script>
+    const fileInput = document.getElementById("fileInput");
+    const video = document.getElementById("src");
+    const sample = document.getElementById("sample");
+    const sCtx = sample.getContext("2d", { willReadFrequently: true });
+    const out = document.getElementById("out");
+    const oCtx = out.getContext("2d");
+
+    const colsEl = document.getElementById("cols");
+    const colsVal = document.getElementById("colsVal");
+    const satEl = document.getElementById("sat");
+    const satVal = document.getElementById("satVal");
+    const rampEl = document.getElementById("ramp");
+    const colorModeEl = document.getElementById("colorMode");
+    const toggleBtn = document.getElementById("toggleBtn");
+    const recordBtn = document.getElementById("recordBtn");
+    const shareLinkBtn = document.getElementById("shareLinkBtn");
+    const presetLinkBtn = document.getElementById("presetLinkBtn");
+    const hint = document.getElementById("hint");
+    const statusEl = document.getElementById("status");
+
+    let rafId = null;
+    let isPlaying = false;
+    let mediaRecorder = null;
+    let recordedChunks = [];
+
+    // Restore style settings from URL query params (for shared preset links)
+    (function loadPresetFromURL() {
+      const p = new URLSearchParams(location.search);
+      if (p.has("cols")) colsEl.value = p.get("cols");
+      if (p.has("sat")) satEl.value = p.get("sat");
+      if (p.has("ramp")) rampEl.value = p.get("ramp");
+      if (p.has("mode")) colorModeEl.value = p.get("mode");
+      colsVal.textContent = colsEl.value;
+      satVal.textContent = satEl.value;
+    })();
+
+    colsEl.addEventListener("input", () => (colsVal.textContent = colsEl.value));
+    satEl.addEventListener("input", () => (satVal.textContent = satEl.value));
+
+    function setSize() {
+      const cols = parseInt(colsEl.value, 10);
+      const vw = video.videoWidth || 16;
+      const vh = video.videoHeight || 9;
+      const cellW = 7;
+      const cellH = 11;
+      const rows = Math.max(12, Math.round((vh / vw) * cols * (cellW / cellH)));
+
+      sample.width = cols;
+      sample.height = rows;
+      out.width = cols * cellW;
+      out.height = rows * cellH;
+      oCtx.font = `bold ${cellH}px ui-monospace, Consolas, Menlo, monospace`;
+      oCtx.textBaseline = "top";
+    }
+
+    function boostColor(r, g, b, sat) {
+      const avg = 0.299 * r + 0.587 * g + 0.114 * b;
+      return [
+        Math.max(0, Math.min(255, Math.round(avg + (r - avg) * sat))),
+        Math.max(0, Math.min(255, Math.round(avg + (g - avg) * sat))),
+        Math.max(0, Math.min(255, Math.round(avg + (b - avg) * sat))),
+      ];
+    }
+
+    function renderFrame() {
+      if (!video.videoWidth || video.paused || video.ended) return;
+
+      const cols = sample.width;
+      const rows = sample.height;
+      const cellW = out.width / cols;
+      const cellH = out.height / rows;
+      const ramp = rampEl.value;
+      const sat = parseFloat(satEl.value);
+      const mode = colorModeEl.value;
+
+      sCtx.drawImage(video, 0, 0, cols, rows);
+      const data = sCtx.getImageData(0, 0, cols, rows).data;
+
+      oCtx.fillStyle = "#000";
+      oCtx.fillRect(0, 0, out.width, out.height);
+
+      for (let y = 0; y < rows; y++) {
+        const py = y * cellH;
+        for (let x = 0; x < cols; x++) {
+          const i = (y * cols + x) * 4;
+          const r = data[i], g = data[i + 1], b = data[i + 2];
+          const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+          const ch = ramp[Math.min(ramp.length - 1, Math.floor(lum * ramp.length))];
+          if (ch === " ") continue;
+
+          if (mode === "rgb") {
+            const [br, bg, bb] = boostColor(r, g, b, sat);
+            oCtx.fillStyle = `rgb(${br},${bg},${bb})`;
+          } else if (mode === "matrix") {
+            oCtx.fillStyle = `rgb(0,${Math.min(255, Math.round(lum * 255 + 40))},0)`;
+          } else {
+            const v = Math.min(255, Math.round(lum * 255 + 30));
+            oCtx.fillStyle = `rgb(${v},${v},${v})`;
+          }
+          oCtx.fillText(ch, x * cellW, py);
+        }
+      }
+
+      rafId = requestAnimationFrame(renderFrame);
+    }
+
+    colsEl.addEventListener("change", () => {
+      if (video.videoWidth) setSize();
+    });
+
+    fileInput.addEventListener("change", () => {
+      const file = fileInput.files?.[0];
+      if (!file) return;
+      if (video.src) URL.revokeObjectURL(video.src);
+      video.src = URL.createObjectURL(file);
+      hint.style.display = "none";
+      statusEl.textContent = `Loaded: ${file.name}`;
+      video.onloadedmetadata = () => {
+        setSize();
+        video.play();
+        isPlaying = true;
+        toggleBtn.disabled = false;
+        recordBtn.disabled = false;
+        toggleBtn.textContent = "Pause";
+        cancelAnimationFrame(rafId);
+        renderFrame();
+      };
+    });
+
+    toggleBtn.addEventListener("click", () => {
+      if (isPlaying) {
+        video.pause();
+        isPlaying = false;
+        toggleBtn.textContent = "Play";
+        cancelAnimationFrame(rafId);
+      } else {
+        video.play();
+        isPlaying = true;
+        toggleBtn.textContent = "Pause";
+        renderFrame();
+      }
+    });
+
+    // Record the rendered ASCII canvas directly into a shareable video file
+    recordBtn.addEventListener("click", () => {
+      if (mediaRecorder && mediaRecorder.state === "recording") {
+        mediaRecorder.stop();
+        recordBtn.textContent = "Record & Export Video";
+        return;
+      }
+
+      if (!out.captureStream || !window.MediaRecorder) {
+        statusEl.textContent = "Recording isn't supported in this browser. Try Chrome.";
+        return;
+      }
+
+      recordedChunks = [];
+      const stream = out.captureStream(24);
+      const mime = MediaRecorder.isTypeSupported("video/webm;codecs=vp9")
+        ? "video/webm;codecs=vp9"
+        : "video/webm";
+
+      mediaRecorder = new MediaRecorder(stream, { mimeType: mime });
+      mediaRecorder.ondataavailable = (e) => {
+        if (e.data.size > 0) recordedChunks.push(e.data);
+      };
+      mediaRecorder.onstop = async () => {
+        const blob = new Blob(recordedChunks, { type: mime });
+        const file = new File([blob], "ascii-video.webm", { type: mime });
+        statusEl.textContent = "Export ready! Saving or sharing...";
+
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({ files: [file], title: "Color ASCII Video" });
+            return;
+          } catch {}
+        }
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "ascii-video.webm";
+        a.click();
+      };
+
+      video.currentTime = 0;
+      if (!isPlaying) {
+        video.play();
+        isPlaying = true;
+        toggleBtn.textContent = "Pause";
+        renderFrame();
+      }
+      mediaRecorder.start();
+      recordBtn.textContent = "Stop & Save";
+      statusEl.textContent = "Recording ASCII video... Tap 'Stop & Save' when done.";
+    });
+
+    async function copyText(text, msg) {
+      try {
+        await navigator.clipboard.writeText(text);
+        statusEl.textContent = msg;
+      } catch {
+        prompt("Copy this link:", text);
+      }
+    }
+
+    shareLinkBtn.addEventListener("click", () => {
+      copyText(location.origin + location.pathname, "App link copied! Send it to anyone.");
+    });
+
+    presetLinkBtn.addEventListener("click", () => {
+      const q = new URLSearchParams({
+        cols: colsEl.value,
+        sat: satEl.value,
+        ramp: rampEl.value,
+        mode: colorModeEl.value,
+      });
+      const url = `${location.origin}${location.pathname}?${q.toString()}`;
+      copyText(url, "Style preset link copied!");
+    });
+  </script>
+</body>
+</html>
