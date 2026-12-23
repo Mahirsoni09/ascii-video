@@ -2,411 +2,578 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Color ASCII Video Studio</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ASCII Love Story Studio</title>
   <style>
     :root {
-      --bg: #07080a;
-      --card: #12151c;
-      --border: #252b38;
-      --accent: #38bdf8;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
+      --bg: #09070d;
+      --panel: #15101d;
+      --border: #2d223d;
+      --text: #f8f5ff;
+      --muted: #b8accf;
+      --accent: #ff5d8f;
+      --accent2: #ffd166;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
+      background: radial-gradient(circle at top, #1d112b, var(--bg) 60%);
       color: var(--text);
       min-height: 100vh;
+      padding: 16px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 14px;
-      gap: 12px;
+      gap: 16px;
     }
-    header {
-      width: 100%;
-      max-width: 720px;
-      text-align: center;
+    .wrap { width: 100%; max-width: 820px; display: grid; gap: 16px; }
+    header { text-align: center; }
+    header h1 { font-size: 1.5rem; letter-spacing: 0.4px; }
+    header p { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
     }
-    header h1 { font-size: 1.25rem; letter-spacing: 0.3px; }
-    header p { font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
+    .step-btn {
+      padding: 10px 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .step-btn.active {
+      background: linear-gradient(135deg, var(--accent), #c9184a);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: grid;
+      gap: 14px;
+      box-shadow: 0 14px 40px rgba(0,0,0,0.35);
+    }
+    .section { display: none; gap: 14px; }
+    .section.active { display: grid; }
 
     .stage {
-      width: 100%;
-      max-width: 720px;
       background: #000;
       border: 1px solid var(--border);
       border-radius: 12px;
       overflow: hidden;
+      min-height: 240px;
       display: grid;
       place-items: center;
-      min-height: 260px;
-      position: relative;
     }
-    canvas#out {
-      width: 100%;
-      height: auto;
-      display: block;
-      background: #000;
-    }
-    .placeholder {
-      position: absolute;
-      color: var(--muted);
-      font-size: 0.9rem;
-      pointer-events: none;
-      text-align: center;
-      padding: 16px;
-    }
+    canvas { width: 100%; height: auto; display: block; }
 
-    .panel {
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+    label { display: grid; gap: 6px; font-size: 0.82rem; color: var(--muted); }
+    input[type="text"], textarea, select {
       width: 100%;
-      max-width: 720px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      display: grid;
-      gap: 12px;
-    }
-    .row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    label {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-    input[type="range"], select {
-      width: 100%;
-      background: #0c0f14;
+      background: #0d0913;
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px;
+      border-radius: 10px;
+      padding: 10px;
+      font-family: inherit;
     }
-    .btn-row {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
-    .btn, .file-btn {
+    textarea { min-height: 150px; resize: vertical; line-height: 1.55; }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn, .upload {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 11px 12px;
+      padding: 10px 14px;
       border-radius: 10px;
       border: 1px solid var(--border);
-      background: #1b2230;
+      background: #231933;
       color: var(--text);
       font-weight: 600;
       font-size: 0.88rem;
       cursor: pointer;
-      text-align: center;
     }
-    .btn.primary, .file-btn.primary {
-      background: var(--accent);
-      color: #041019;
+    .btn.primary, .upload.primary {
+      background: linear-gradient(135deg, var(--accent), #e11d48);
       border-color: transparent;
+      color: #fff;
     }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
     input[type="file"] { display: none; }
-    #status {
-      font-size: 0.8rem;
-      color: var(--muted);
-      text-align: center;
+
+    /* Decorated Letter */
+    .letter-paper {
+      border-radius: 14px;
+      padding: 26px 22px;
+      position: relative;
+      border: 2px solid rgba(255, 209, 102, 0.45);
+      box-shadow: inset 0 0 0 6px rgba(255,255,255,0.04);
+      white-space: pre-wrap;
+      line-height: 1.75;
+      font-size: 1.05rem;
+      min-height: 220px;
     }
-    video#src, canvas#sample { display: none; }
+    .theme-rose {
+      background: linear-gradient(160deg, #fff5f7, #ffe3ec);
+      color: #4a0e24;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+    .theme-parchment {
+      background: linear-gradient(160deg, #fdf6e3, #f3e2be);
+      color: #3d2914;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+    .theme-midnight {
+      background: linear-gradient(160deg, #161329, #29183b);
+      color: #ffe8f0;
+      font-family: "Trebuchet MS", sans-serif;
+    }
+    .flourish {
+      text-align: center;
+      letter-spacing: 6px;
+      opacity: 0.75;
+      margin-bottom: 10px;
+      font-size: 0.95rem;
+    }
+    .signature {
+      margin-top: 18px;
+      text-align: right;
+      font-style: italic;
+      font-weight: 600;
+    }
+    .status { font-size: 0.82rem; color: var(--muted); }
   </style>
 </head>
 <body>
-  <header>
-    <h1>Color ASCII Video Studio</h1>
-    <p>Import a video straight from your phone &bull; Convert live in browser &bull; Record &amp; share</p>
-  </header>
+  <div class="wrap">
+    <header>
+      <h1>ASCII Love Story Studio</h1>
+      <p>Color ASCII Video &rarr; Decorated Letter &rarr; Animated Flower &rarr; HD Color ASCII Photo</p>
+    </header>
 
-  <div class="stage">
-    <span class="placeholder" id="hint">Tap "Pick Video from Phone" below to start</span>
-    <canvas id="out"></canvas>
+    <nav class="stepper" aria-label="Chapters">
+      <button class="step-btn active" data-step="0">1. Video</button>
+      <button class="step-btn" data-step="1">2. Letter</button>
+      <button class="step-btn" data-step="2">3. Flower</button>
+      <button class="step-btn" data-step="3">4. Photo</button>
+    </nav>
+
+    <main class="card">
+      <!-- 1. VIDEO -->
+      <section class="section active" id="sec-0">
+        <div class="stage"><canvas id="vidCanvas"></canvas></div>
+        <div class="btn-row">
+          <label class="upload primary">Upload Video<input id="vidInput" type="file" accept="video/*" /></label>
+          <button class="btn" id="vidToggle">Pause</button>
+          <button class="btn" id="vidRec">Record ASCII Video</button>
+          <button class="btn" id="nextFrom0">Next: Letter &rarr;</button>
+        </div>
+        <div class="grid-2">
+          <label>Video Columns: <span id="vidColsLbl">110</span>
+            <input id="vidCols" type="range" min="60" max="170" step="10" value="110" />
+          </label>
+          <label>Color Saturation: <span id="vidSatLbl">1.35</span>
+            <input id="vidSat" type="range" min="0.8" max="2.2" step="0.05" value="1.35" />
+          </label>
+        </div>
+        <div class="status" id="vidStatus">Pick a video from your phone or PC to start.</div>
+      </section>
+
+      <!-- 2. LETTER -->
+      <section class="section" id="sec-1">
+        <div class="grid-2">
+          <label>Paper Style
+            <select id="letterTheme">
+              <option value="theme-rose">Blush Rose</option>
+              <option value="theme-parchment">Vintage Parchment</option>
+              <option value="theme-midnight">Midnight Velvet</option>
+            </select>
+          </label>
+          <label>Sender Name
+            <input id="letterSign" type="text" value="Yours always" />
+          </label>
+        </div>
+        <label>Write Your Letter
+          <textarea id="letterText">My dearest,
+
+Every frame of our memories feels brighter with you. Thank you for the laughter, the quiet moments, and every adventure ahead.</textarea>
+        </label>
+        <div class="letter-paper theme-rose" id="letterPreview">
+          <div class="flourish" id="letterFlourish">&#10047; &#10084; &#10047;</div>
+          <div id="letterBody"></div>
+          <div class="signature" id="letterSigOut"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="shareCardBtn">Copy Shareable Letter &amp; Flower Link</button>
+          <button class="btn primary" id="nextFrom1">Next: Flower &rarr;</button>
+        </div>
+        <div class="status" id="letterStatus">Updates live as you type.</div>
+      </section>
+
+      <!-- 3. FLOWER -->
+      <section class="section" id="sec-2">
+        <div class="grid-2">
+          <label>Choose Flower
+            <select id="flowerType">
+              <option value="rose">Rose</option>
+              <option value="sunflower">Sunflower</option>
+              <option value="tulip">Tulip</option>
+              <option value="lotus">Lotus</option>
+            </select>
+          </label>
+          <label>Message
+            <input id="loveMsg" type="text" value="I Love You" />
+          </label>
+        </div>
+        <div class="stage"><canvas id="flowerCanvas" width="800" height="520"></canvas></div>
+        <div class="btn-row">
+          <button class="btn" id="replayFlower">Replay Bloom</button>
+          <button class="btn primary" id="nextFrom2">Next: HD ASCII Photo &rarr;</button>
+        </div>
+      </section>
+
+      <!-- 4. PHOTO -->
+      <section class="section" id="sec-3">
+        <div class="stage"><canvas id="photoCanvas"></canvas></div>
+        <div class="grid-2">
+          <label>Detail (Columns): <span id="photoColsLbl">180</span>
+            <input id="photoCols" type="range" min="90" max="260" step="10" value="180" />
+          </label>
+          <label>Contrast &amp; Color Boost: <span id="photoBoostLbl">1.40</span>
+            <input id="photoBoost" type="range" min="0.9" max="2.4" step="0.05" value="1.40" />
+          </label>
+        </div>
+        <div class="btn-row">
+          <label class="upload primary">Upload Photo<input id="photoInput" type="file" accept="image/*" /></label>
+          <button class="btn" id="downloadPhoto">Download ASCII PNG</button>
+        </div>
+        <div class="status" id="photoStatus">Upload any photo for high-detail color character art.</div>
+      </section>
+    </main>
   </div>
 
-  <div class="panel">
-    <label class="file-btn primary">
-      &#128249; Pick Video from Phone
-      <input id="fileInput" type="file" accept="video/*" />
-    </label>
-
-    <div class="row">
-      <label>
-        Detail (Columns): <span id="colsVal">96</span>
-        <input id="cols" type="range" min="48" max="160" step="8" value="96" />
-      </label>
-      <label>
-        Color Boost: <span id="satVal">1.25</span>x
-        <input id="sat" type="range" min="0.8" max="2.0" step="0.05" value="1.25" />
-      </label>
-    </div>
-
-    <div class="row">
-      <label>
-        Character Style
-        <select id="ramp">
-          <option value=" .:-=+*#%@">Classic ASCII ( .:-=+*#%@)</option>
-          <option value=" ░▒▓█">Block Shade ( ░▒▓█)</option>
-          <option value=" .oO0@">Dot / Circle Glow ( .oO0@)</option>
-          <option value=" ·:+*#@">Minimal Crisp ( ·:+*#@)</option>
-        </select>
-      </label>
-      <label>
-        Color Mode
-        <select id="colorMode">
-          <option value="rgb">Full RGB Color</option>
-          <option value="matrix">Matrix Green</option>
-          <option value="mono">Crisp White</option>
-        </select>
-      </label>
-    </div>
-
-    <div class="btn-row">
-      <button id="toggleBtn" class="btn" disabled>Pause</button>
-      <button id="recordBtn" class="btn" disabled>Record &amp; Export Video</button>
-    </div>
-    <div class="btn-row">
-      <button id="shareLinkBtn" class="btn">Copy App Link</button>
-      <button id="presetLinkBtn" class="btn">Share Style Preset Link</button>
-    </div>
-
-    <div id="status">Ready. All processing happens locally on your device.</div>
-  </div>
-
-  <video id="src" playsinline loop muted></video>
-  <canvas id="sample"></canvas>
+  <video id="srcVid" playsinline loop muted style="display:none"></video>
+  <canvas id="workCanvas" style="display:none"></canvas>
 
   <script>
-    const fileInput = document.getElementById("fileInput");
-    const video = document.getElementById("src");
-    const sample = document.getElementById("sample");
-    const sCtx = sample.getContext("2d", { willReadFrequently: true });
-    const out = document.getElementById("out");
-    const oCtx = out.getContext("2d");
+    const RAMP = " .:-=+*#%@";
+    const stepBtns = [...document.querySelectorAll(".step-btn")];
+    const sections = [...document.querySelectorAll(".section")];
 
-    const colsEl = document.getElementById("cols");
-    const colsVal = document.getElementById("colsVal");
-    const satEl = document.getElementById("sat");
-    const satVal = document.getElementById("satVal");
-    const rampEl = document.getElementById("ramp");
-    const colorModeEl = document.getElementById("colorMode");
-    const toggleBtn = document.getElementById("toggleBtn");
-    const recordBtn = document.getElementById("recordBtn");
-    const shareLinkBtn = document.getElementById("shareLinkBtn");
-    const presetLinkBtn = document.getElementById("presetLinkBtn");
-    const hint = document.getElementById("hint");
-    const statusEl = document.getElementById("status");
-
-    let rafId = null;
-    let isPlaying = false;
-    let mediaRecorder = null;
-    let recordedChunks = [];
-
-    // Restore style settings from URL query params (for shared preset links)
-    (function loadPresetFromURL() {
-      const p = new URLSearchParams(location.search);
-      if (p.has("cols")) colsEl.value = p.get("cols");
-      if (p.has("sat")) satEl.value = p.get("sat");
-      if (p.has("ramp")) rampEl.value = p.get("ramp");
-      if (p.has("mode")) colorModeEl.value = p.get("mode");
-      colsVal.textContent = colsEl.value;
-      satVal.textContent = satEl.value;
-    })();
-
-    colsEl.addEventListener("input", () => (colsVal.textContent = colsEl.value));
-    satEl.addEventListener("input", () => (satVal.textContent = satEl.value));
-
-    function setSize() {
-      const cols = parseInt(colsEl.value, 10);
-      const vw = video.videoWidth || 16;
-      const vh = video.videoHeight || 9;
-      const cellW = 7;
-      const cellH = 11;
-      const rows = Math.max(12, Math.round((vh / vw) * cols * (cellW / cellH)));
-
-      sample.width = cols;
-      sample.height = rows;
-      out.width = cols * cellW;
-      out.height = rows * cellH;
-      oCtx.font = `bold ${cellH}px ui-monospace, Consolas, Menlo, monospace`;
-      oCtx.textBaseline = "top";
+    function goStep(idx) {
+      stepBtns.forEach((b, i) => b.classList.toggle("active", i === idx));
+      sections.forEach((s, i) => s.classList.toggle("active", i === idx));
+      if (idx === 2) startFlowerAnim();
     }
+    stepBtns.forEach(b => b.addEventListener("click", () => goStep(Number(b.dataset.step))));
+    document.getElementById("nextFrom0").onclick = () => goStep(1);
+    document.getElementById("nextFrom1").onclick = () => goStep(2);
+    document.getElementById("nextFrom2").onclick = () => goStep(3);
 
-    function boostColor(r, g, b, sat) {
-      const avg = 0.299 * r + 0.587 * g + 0.114 * b;
+    function boostRGB(r, g, b, boost) {
+      const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+      const clamp = v => Math.max(0, Math.min(255, Math.round(v)));
       return [
-        Math.max(0, Math.min(255, Math.round(avg + (r - avg) * sat))),
-        Math.max(0, Math.min(255, Math.round(avg + (g - avg) * sat))),
-        Math.max(0, Math.min(255, Math.round(avg + (b - avg) * sat))),
+        clamp((lum - 128) * Math.sqrt(boost) + 128 + (r - lum) * boost),
+        clamp((lum - 128) * Math.sqrt(boost) + 128 + (g - lum) * boost),
+        clamp((lum - 128) * Math.sqrt(boost) + 128 + (b - lum) * boost),
       ];
     }
 
-    function renderFrame() {
-      if (!video.videoWidth || video.paused || video.ended) return;
+    function drawAsciiFromImage(source, targetCanvas, cols, boost, cellW, cellH) {
+      const work = document.getElementById("workCanvas");
+      const wCtx = work.getContext("2d", { willReadFrequently: true });
+      const sw = source.videoWidth || source.naturalWidth || source.width;
+      const sh = source.videoHeight || source.naturalHeight || source.height;
+      if (!sw || !sh) return;
 
-      const cols = sample.width;
-      const rows = sample.height;
-      const cellW = out.width / cols;
-      const cellH = out.height / rows;
-      const ramp = rampEl.value;
-      const sat = parseFloat(satEl.value);
-      const mode = colorModeEl.value;
+      const rows = Math.max(16, Math.round((sh / sw) * cols * (cellW / cellH)));
+      work.width = cols;
+      work.height = rows;
+      wCtx.drawImage(source, 0, 0, cols, rows);
+      const px = wCtx.getImageData(0, 0, cols, rows).data;
 
-      sCtx.drawImage(video, 0, 0, cols, rows);
-      const data = sCtx.getImageData(0, 0, cols, rows).data;
-
-      oCtx.fillStyle = "#000";
-      oCtx.fillRect(0, 0, out.width, out.height);
+      targetCanvas.width = cols * cellW;
+      targetCanvas.height = rows * cellH;
+      const ctx = targetCanvas.getContext("2d");
+      ctx.fillStyle = "#000";
+      ctx.fillRect(0, 0, targetCanvas.width, targetCanvas.height);
+      ctx.font = `bold ${cellH}px ui-monospace, Consolas, monospace`;
+      ctx.textBaseline = "top";
 
       for (let y = 0; y < rows; y++) {
         const py = y * cellH;
         for (let x = 0; x < cols; x++) {
           const i = (y * cols + x) * 4;
-          const r = data[i], g = data[i + 1], b = data[i + 2];
+          const r = px[i], g = px[i + 1], b = px[i + 2];
           const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-          const ch = ramp[Math.min(ramp.length - 1, Math.floor(lum * ramp.length))];
+          const ch = RAMP[Math.min(RAMP.length - 1, Math.floor(lum * RAMP.length))];
           if (ch === " ") continue;
-
-          if (mode === "rgb") {
-            const [br, bg, bb] = boostColor(r, g, b, sat);
-            oCtx.fillStyle = `rgb(${br},${bg},${bb})`;
-          } else if (mode === "matrix") {
-            oCtx.fillStyle = `rgb(0,${Math.min(255, Math.round(lum * 255 + 40))},0)`;
-          } else {
-            const v = Math.min(255, Math.round(lum * 255 + 30));
-            oCtx.fillStyle = `rgb(${v},${v},${v})`;
-          }
-          oCtx.fillText(ch, x * cellW, py);
+          const [br, bg, bb] = boostRGB(r, g, b, boost);
+          ctx.fillStyle = `rgb(${br},${bg},${bb})`;
+          ctx.fillText(ch, x * cellW, py);
         }
       }
-
-      rafId = requestAnimationFrame(renderFrame);
     }
 
-    colsEl.addEventListener("change", () => {
-      if (video.videoWidth) setSize();
-    });
+    // 1. VIDEO
+    const srcVid = document.getElementById("srcVid");
+    const vidCanvas = document.getElementById("vidCanvas");
+    const vidCols = document.getElementById("vidCols");
+    const vidSat = document.getElementById("vidSat");
+    const vidStatus = document.getElementById("vidStatus");
+    let vidRaf = null, recorder = null, recChunks = [];
 
-    fileInput.addEventListener("change", () => {
-      const file = fileInput.files?.[0];
-      if (!file) return;
-      if (video.src) URL.revokeObjectURL(video.src);
-      video.src = URL.createObjectURL(file);
-      hint.style.display = "none";
-      statusEl.textContent = `Loaded: ${file.name}`;
-      video.onloadedmetadata = () => {
-        setSize();
-        video.play();
-        isPlaying = true;
-        toggleBtn.disabled = false;
-        recordBtn.disabled = false;
-        toggleBtn.textContent = "Pause";
-        cancelAnimationFrame(rafId);
-        renderFrame();
+    vidCols.oninput = () => (document.getElementById("vidColsLbl").textContent = vidCols.value);
+    vidSat.oninput = () => (document.getElementById("vidSatLbl").textContent = Number(vidSat.value).toFixed(2));
+
+    function vidLoop() {
+      if (!srcVid.paused && !srcVid.ended && srcVid.videoWidth) {
+        drawAsciiFromImage(srcVid, vidCanvas, Number(vidCols.value), Number(vidSat.value), 7, 11);
+      }
+      vidRaf = requestAnimationFrame(vidLoop);
+    }
+
+    document.getElementById("vidInput").addEventListener("change", e => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      if (srcVid.src) URL.revokeObjectURL(srcVid.src);
+      srcVid.src = URL.createObjectURL(f);
+      srcVid.onloadedmetadata = () => {
+        srcVid.play();
+        cancelAnimationFrame(vidRaf);
+        vidLoop();
+        vidStatus.textContent = `Playing: ${f.name}`;
       };
     });
 
-    toggleBtn.addEventListener("click", () => {
-      if (isPlaying) {
-        video.pause();
-        isPlaying = false;
-        toggleBtn.textContent = "Play";
-        cancelAnimationFrame(rafId);
-      } else {
-        video.play();
-        isPlaying = true;
-        toggleBtn.textContent = "Pause";
-        renderFrame();
-      }
-    });
+    document.getElementById("vidToggle").onclick = e => {
+      if (srcVid.paused) { srcVid.play(); e.target.textContent = "Pause"; }
+      else { srcVid.pause(); e.target.textContent = "Play"; }
+    };
 
-    // Record the rendered ASCII canvas directly into a shareable video file
-    recordBtn.addEventListener("click", () => {
-      if (mediaRecorder && mediaRecorder.state === "recording") {
-        mediaRecorder.stop();
-        recordBtn.textContent = "Record & Export Video";
+    document.getElementById("vidRec").onclick = async e => {
+      if (recorder && recorder.state === "recording") {
+        recorder.stop();
+        e.target.textContent = "Record ASCII Video";
         return;
       }
-
-      if (!out.captureStream || !window.MediaRecorder) {
-        statusEl.textContent = "Recording isn't supported in this browser. Try Chrome.";
+      if (!vidCanvas.captureStream || !window.MediaRecorder) {
+        vidStatus.textContent = "Recording not supported in this browser.";
         return;
       }
-
-      recordedChunks = [];
-      const stream = out.captureStream(24);
-      const mime = MediaRecorder.isTypeSupported("video/webm;codecs=vp9")
-        ? "video/webm;codecs=vp9"
-        : "video/webm";
-
-      mediaRecorder = new MediaRecorder(stream, { mimeType: mime });
-      mediaRecorder.ondataavailable = (e) => {
-        if (e.data.size > 0) recordedChunks.push(e.data);
-      };
-      mediaRecorder.onstop = async () => {
-        const blob = new Blob(recordedChunks, { type: mime });
+      recChunks = [];
+      const mime = MediaRecorder.isTypeSupported("video/webm;codecs=vp9") ? "video/webm;codecs=vp9" : "video/webm";
+      recorder = new MediaRecorder(vidCanvas.captureStream(24), { mimeType: mime });
+      recorder.ondataavailable = ev => ev.data.size && recChunks.push(ev.data);
+      recorder.onstop = async () => {
+        const blob = new Blob(recChunks, { type: mime });
         const file = new File([blob], "ascii-video.webm", { type: mime });
-        statusEl.textContent = "Export ready! Saving or sharing...";
-
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          try {
-            await navigator.share({ files: [file], title: "Color ASCII Video" });
-            return;
-          } catch {}
+          try { await navigator.share({ files: [file], title: "Color ASCII Video" }); return; } catch {}
         }
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
         a.download = "ascii-video.webm";
         a.click();
       };
+      srcVid.currentTime = 0;
+      srcVid.play();
+      recorder.start();
+      e.target.textContent = "Stop & Save";
+      vidStatus.textContent = "Recording ASCII video...";
+    };
 
-      video.currentTime = 0;
-      if (!isPlaying) {
-        video.play();
-        isPlaying = true;
-        toggleBtn.textContent = "Pause";
-        renderFrame();
-      }
-      mediaRecorder.start();
-      recordBtn.textContent = "Stop & Save";
-      statusEl.textContent = "Recording ASCII video... Tap 'Stop & Save' when done.";
-    });
+    // 2. LETTER
+    const letterTheme = document.getElementById("letterTheme");
+    const letterSign = document.getElementById("letterSign");
+    const letterText = document.getElementById("letterText");
+    const letterPreview = document.getElementById("letterPreview");
+    const letterBody = document.getElementById("letterBody");
+    const letterSigOut = document.getElementById("letterSigOut");
 
-    async function copyText(text, msg) {
+    function syncLetter() {
+      letterPreview.className = `letter-paper ${letterTheme.value}`;
+      letterBody.textContent = letterText.value;
+      letterSigOut.textContent = letterSign.value ? `— ${letterSign.value}` : "";
+    }
+    [letterTheme, letterSign, letterText].forEach(el => el.addEventListener("input", syncLetter));
+    syncLetter();
+
+    document.getElementById("shareCardBtn").onclick = async () => {
+      const payload = btoa(unescape(encodeURIComponent(JSON.stringify({
+        theme: letterTheme.value,
+        sign: letterSign.value,
+        text: letterText.value,
+        flower: document.getElementById("flowerType").value,
+        msg: document.getElementById("loveMsg").value,
+      }))));
+      const url = `${location.origin}${location.pathname}#card=${encodeURIComponent(payload)}`;
+      try { await navigator.clipboard.writeText(url); } catch { prompt("Copy link:", url); }
+      document.getElementById("letterStatus").textContent = "Shareable letter & flower link copied!";
+    };
+
+    // Load shared card hash if present
+    (function loadHash() {
+      if (!location.hash.startsWith("#card=")) return;
       try {
-        await navigator.clipboard.writeText(text);
-        statusEl.textContent = msg;
-      } catch {
-        prompt("Copy this link:", text);
-      }
+        const raw = decodeURIComponent(location.hash.slice(6));
+        const d = JSON.parse(decodeURIComponent(escape(atob(raw))));
+        if (d.theme) letterTheme.value = d.theme;
+        if (d.sign) letterSign.value = d.sign;
+        if (d.text) letterText.value = d.text;
+        if (d.flower) document.getElementById("flowerType").value = d.flower;
+        if (d.msg) document.getElementById("loveMsg").value = d.msg;
+        syncLetter();
+      } catch {}
+    })();
+
+    // 3. ANIMATED FLOWER
+    const flowerCanvas = document.getElementById("flowerCanvas");
+    const fCtx = flowerCanvas.getContext("2d");
+    let flowerStart = 0, flowerRaf = null;
+
+    function startFlowerAnim() {
+      flowerStart = performance.now();
+      cancelAnimationFrame(flowerRaf);
+      const tick = now => {
+        const p = Math.min(1, (now - flowerStart) / 2400);
+        const type = document.getElementById("flowerType").value;
+        const msg = document.getElementById("loveMsg").value || "I Love You";
+        drawFlower(fCtx, flowerCanvas.width, flowerCanvas.height, type, p, msg, now);
+        flowerRaf = requestAnimationFrame(tick);
+      };
+      flowerRaf = requestAnimationFrame(tick);
     }
 
-    shareLinkBtn.addEventListener("click", () => {
-      copyText(location.origin + location.pathname, "App link copied! Send it to anyone.");
+    function drawFlower(ctx, w, h, type, p, msg, now) {
+      ctx.fillStyle = "#0b0712";
+      ctx.fillRect(0, 0, w, h);
+
+      // Soft sparkles
+      for (let i = 0; i < 28; i++) {
+        const sx = ((i * 197 + now * 0.02) % w);
+        const sy = ((i * 113) % (h * 0.72));
+        const alpha = 0.25 + 0.5 * Math.sin(now * 0.004 + i);
+        ctx.fillStyle = `rgba(255, 215, 160, ${alpha.toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const cx = w / 2, cy = h * 0.42;
+      const stemTop = cy + 30, stemBot = h * 0.88;
+      const stemH = (stemBot - stemTop) * Math.min(1, p * 1.4);
+
+      // Stem
+      ctx.strokeStyle = "#2ecc71";
+      ctx.lineWidth = 10;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(cx, stemBot);
+      ctx.quadraticCurveTo(cx - 16, stemBot - stemH * 0.5, cx, stemBot - stemH);
+      ctx.stroke();
+
+      // Leaves
+      if (p > 0.25) {
+        const lp = Math.min(1, (p - 0.25) / 0.4);
+        ctx.fillStyle = "#27ae60";
+        for (const dir of [-1, 1]) {
+          ctx.save();
+          ctx.translate(cx, h * 0.72);
+          ctx.scale(dir * lp, lp);
+          ctx.beginPath();
+          ctx.ellipse(38, 0, 42, 16, -0.35, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      // Bloom petals
+      const bloom = Math.max(0, (p - 0.25) / 0.75);
+      const palette = {
+        rose: ["#ff4d6d", "#ff758f", "#c9184a", "#ffd166"],
+        sunflower: ["#ffb703", "#fb8500", "#ffd166", "#3b2314"],
+        tulip: ["#ff5d8f", "#ff8fab", "#d90429", "#ffe5ec"],
+        lotus: ["#ff8fab", "#ffc2d1", "#fb6f92", "#fff0f3"],
+      }[type];
+
+      const petals = type === "sunflower" ? 18 : 10;
+      const radius = (type === "sunflower" ? 72 : 56) * bloom;
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      for (let i = 0; i < petals; i++) {
+        const angle = (i / petals) * Math.PI * 2 + Math.sin(now * 0.0015) * 0.05;
+        ctx.save();
+        ctx.rotate(angle);
+        ctx.fillStyle = palette[i % 3];
+        ctx.beginPath();
+        ctx.ellipse(0, -radius * 0.75, radius * 0.42, radius * 0.85, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.fillStyle = palette[3];
+      ctx.beginPath();
+      ctx.arc(0, 0, Math.max(8, 28 * bloom), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Message
+      const alpha = Math.min(1, Math.max(0, (p - 0.45) / 0.55));
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = "#ffe5ec";
+      ctx.font = "bold 42px Georgia, serif";
+      ctx.textAlign = "center";
+      ctx.shadowColor = "#ff4d6d";
+      ctx.shadowBlur = 18;
+      ctx.fillText(msg, cx, 66);
+      ctx.restore();
+    }
+    document.getElementById("replayFlower").onclick = startFlowerAnim;
+
+    // 4. PHOTO
+    const photoCanvas = document.getElementById("photoCanvas");
+    const photoCols = document.getElementById("photoCols");
+    const photoBoost = document.getElementById("photoBoost");
+    let loadedImg = null;
+
+    function rerenderPhoto() {
+      if (!loadedImg) return;
+      drawAsciiFromImage(loadedImg, photoCanvas, Number(photoCols.value), Number(photoBoost.value), 5, 8);
+    }
+    photoCols.oninput = () => { document.getElementById("photoColsLbl").textContent = photoCols.value; rerenderPhoto(); };
+    photoBoost.oninput = () => { document.getElementById("photoBoostLbl").textContent = Number(photoBoost.value).toFixed(2); rerenderPhoto(); };
+
+    document.getElementById("photoInput").addEventListener("change", e => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const img = new Image();
+      img.onload = () => {
+        loadedImg = img;
+        rerenderPhoto();
+        document.getElementById("photoStatus").textContent = `Rendered: ${f.name}`;
+      };
+      img.src = URL.createObjectURL(f);
     });
 
-    presetLinkBtn.addEventListener("click", () => {
-      const q = new URLSearchParams({
-        cols: colsEl.value,
-        sat: satEl.value,
-        ramp: rampEl.value,
-        mode: colorModeEl.value,
-      });
-      const url = `${location.origin}${location.pathname}?${q.toString()}`;
-      copyText(url, "Style preset link copied!");
-    });
+    document.getElementById("downloadPhoto").onclick = () => {
+      if (!loadedImg) return;
+      const a = document.createElement("a");
+      a.download = "ascii-photo.png";
+      a.href = photoCanvas.toDataURL("image/png");
+      a.click();
+    };
   </script>
 </body>
 </html>
